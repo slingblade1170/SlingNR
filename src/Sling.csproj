@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net10.0-windows</TargetFramework>
+  <OutputType>WinExe</OutputType>
+  <UseWPF>true</UseWPF>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <Nullable>enable</Nullable>
+  <AssemblyName>SlingNR</AssemblyName>
+  <RootNamespace>SlingNR</RootNamespace>
+  <Product>Sling's DLSS5 Injector</Product>
+  <Version>2.0.1</Version>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <ApplicationIcon Condition="Exists('Sling.ico')">Sling.ico</ApplicationIcon>
+  <NuGetAudit>false</NuGetAudit>
+ </PropertyGroup>
+ <ItemGroup><Resource Include="Reapers.png"/></ItemGroup>
+</Project>
+
+
+
