@@ -1,0 +1,50 @@
+[
+  {
+    "SteamId": "883710",
+    "Settings": {
+      "Channel": "Pinned set",
+      "Passes": 2,
+      "Resolution": "1440p",
+      "Api": "DX12",
+      "Route": "Feeder",
+      "Helper": false
+    },
+    "GPU": "RTX 5080",
+    "Driver": "621.47",
+    "Build": "10.8.0",
+    "FPS": 0,
+    "Issue": "Use ReShade 6.8.0. Keep the game focused while shaders compile."
+  },
+  {
+    "SteamId": "883710",
+    "Settings": {
+      "Channel": "Pinned set",
+      "Passes": 3,
+      "Resolution": "1440p",
+      "Api": "DX12",
+      "Route": "Feeder",
+      "Helper": false
+    },
+    "GPU": "RTX 5080",
+    "Driver": "621.47",
+    "Build": "10.8.0",
+    "FPS": 28.5,
+    "Issue": "Heavier setting. Drop to two passes for more headroom."
+  },
+  {
+    "SteamId": "1326470",
+    "Settings": {
+      "Channel": "Pinned set",
+      "Passes": 2,
+      "Resolution": "1440p",
+      "Api": "DX11",
+      "Route": "Native DLSS",
+      "Helper": false
+    },
+    "GPU": "RTX 5080",
+    "Driver": "621.47",
+    "Build": "10.8.0",
+    "FPS": 0,
+    "Issue": "Use the game's own DLSS with the RenoDX bridge."
+  }
+]
