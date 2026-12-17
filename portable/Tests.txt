@@ -1,0 +1,95 @@
+SlingNR Reaper Edition 2.0.1
+Windows x64    17 December 2026
+
+78 automated checks passed in the portable application.
+The test count varies with locally available read-only game logs.
+GitHub update checks used simulated release lists.
+
+Additional recovery replay
+The original 2.0.0 stopped at a changed dxgi.dll when given copies of
+11 actual mod files and a reconstruction of an older 6.9.0 journal.
+Using the same isolated fixture in 2.0.1, cancel preserved the installation.
+Approving ARCHIVE restored the test folder. The archived proxy matched the
+original by SHA-256 and the test save was untouched.
+
+This was a restore test. No new gameplay, driver change, or second-PC
+compatibility test was performed for this patch.
+
+PASS   DX12 merge
+PASS   DX12 ReShade addon exports
+PASS   DX12 motion provider
+PASS   DX12 three-pass configuration
+PASS   DX12 snapshot recovery
+PASS   DX12 complete rollback
+PASS   DX11 merge
+PASS   DX11 ReShade addon exports
+PASS   DX11 motion provider
+PASS   DX11 three-pass configuration
+PASS   DX11 snapshot recovery
+PASS   DX11 complete rollback
+PASS   DX9 merge
+PASS   DX9 ReShade addon exports
+PASS   DX9 motion provider
+PASS   DX9 x86 to x64 host
+PASS   DX9 three-pass configuration
+PASS   DX9 snapshot recovery
+PASS   DX9 complete rollback
+PASS   Native merge
+PASS   Native ReShade addon exports
+PASS   Native game SR preserved
+PASS   Native three-pass configuration
+PASS   Native snapshot recovery
+PASS   Native complete rollback
+PASS   Reject stale, idle, intercepted and stalled counters
+PASS   Reject traversal
+PASS   GitHub check finds the public beta and ignores drafts
+PASS   GitHub check prefers a stable release at the same version
+PASS   Empty release list cannot report success
+PASS   Provider 3 without Lumenite triggers repair
+PASS   Foreign proxy ownership guard
+PASS   REFramework conflict guard
+PASS   OptiScaler conflict guard
+PASS   Nested anti-cheat blocks writes
+PASS   Loose DLSS library alone is not native integration
+PASS   RE2 compatibility pin on DX12
+PASS   Component override
+PASS   Unknown release blocked
+PASS   RE2 motion repair and startup workaround
+PASS   Installation halts on a locked second file
+PASS   Partial install automatically rolled back
+PASS   Separate verified and manual snapshots
+PASS   Two stacked installations
+PASS   Vanilla mode restores the original state
+PASS   Resume returns to most recent state
+PASS   Last known good restore
+PASS   Foreign replacement preserved before rollback
+PASS   Corrupted oldest backup blocks the entire restore
+PASS   Full restore and preservation of later configuration edits
+PASS   Save, unrelated mod and executable unchanged
+PASS   Interrupted transaction detected
+PASS   Pending journal can be recovered offline
+PASS   A tampered journal cannot redirect recovery
+PASS   Monitor pairs a synthetic fresh log with the real test process
+PASS   Monitor rejects a different process ID
+PASS   Monitor rejects an old file even when counters rose
+PASS   Live frame increase, cost, bridge, and active interval parsing
+PASS   Shutdown, failure and disabled state override success
+PASS   Mixed menu interval excluded
+PASS   Reject repeated interval and one-sample tuning
+PASS   Tune down under target and isolate driver results
+PASS   GPU presets
+PASS   No early warning while shaders progress and detection of a later stall
+PASS   Early exit offers recovery
+PASS   Verified session completes without false crash alert
+PASS   Portable profile round trip
+PASS   Reject incompatible, unsafe or URL-bearing profiles
+PASS   Support ZIP includes metrics and excludes raw private fields
+PASS   Local Sons log identifies Unity native DX11 bridge
+PASS   Closed real session treated as history for Steam 1326470
+PASS   Replay detects active measurement in Steam 1326470
+PASS   Mismatched ReShade build needs explicit review before writes
+PASS   Single-step undo never auto-accepts a changed DLL
+PASS   Changed file after review blocks recovery
+PASS   Approved alternate ReShade archived byte for byte
+PASS   Generated logs archived and pre-existing config preserved
+PASS   Repeat installation and full restore leave a clean test target
