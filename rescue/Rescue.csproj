@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><RuntimeIdentifier>win-x64</RuntimeIdentifier><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>Emergency Restore</AssemblyName><Version>2.0.1</Version><ApplicationIcon>../src/Sling.ico</ApplicationIcon><NuGetAudit>false</NuGetAudit></PropertyGroup>
+<ItemGroup><Compile Include="../src/Library.cs;../src/Plan.cs;../src/Recovery.cs;../src/Pins.cs;../src/Feeds.cs;../src/Monitor.cs;../src/Tuning.cs"/></ItemGroup>
+</Project>
+
