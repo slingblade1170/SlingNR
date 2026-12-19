@@ -25,7 +25,7 @@ static class Rescue{
      }
      if(string.IsNullOrEmpty(exe)||Path.GetFileName(exe)!=exe||!exe.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new Exception("Missing game executable name.");
      var g=new Game(Path.Combine(j.GamePath,exe),exe);
-     if(!File.Exists(g.Exe))throw new Exception("Original executable is missing.");
+     if(!XboxOblivion.Present(g))throw new Exception("Original executable is missing.");
      Plan.Validate(g,Path.GetDirectoryName(path)!);if(auto)Plan.Preflight(g,true);games.Add(g);
      Console.WriteLine($"  [{games.Count}]  {g.Exe}\n       {Plan.Active(g).Count()} restore point(s)");
     }catch(Exception x){Console.WriteLine("  Skipped "+folder+"  "+x.Message);if(auto)return 2;}
