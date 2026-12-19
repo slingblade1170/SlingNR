@@ -46,20 +46,22 @@
     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"><TextBlock FontSize="28" FontWeight="Bold">Sling<Run Foreground="#5095FF">NR</Run></TextBlock><TextBlock Text="REAPER  EDITION" FontSize="11" FontWeight="Bold" Foreground="#92AEDE"/></StackPanel>
    </StackPanel>
    <DockPanel Margin="6,0,6,12"><TextBlock x:Name="Total" DockPanel.Dock="Right" Style="{StaticResource small}"/><TextBlock Text="GAME LIBRARY" Style="{StaticResource label}"/></DockPanel>
+   <ComboBox x:Name="StoreFilter" AutomationProperties.Name="Filter by store" ToolTip="Filter installed games by store" SelectionChanged="StoreChanged" Margin="0,0,0,7"/>
    <Border CornerRadius="7" Background="#0E121A" BorderThickness="1" BorderBrush="{StaticResource Line}" Padding="11,8" Margin="0,0,0,9">
     <DockPanel><TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#8794AA" Margin="0,0,10,0"/><Grid><TextBlock x:Name="Hint" Text="Search games" Foreground="#8190A8" FontSize="13"/><TextBox x:Name="Query" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White" TextChanged="Filter"/></Grid></DockPanel>
    </Border>
   </StackPanel>
  <StackPanel DockPanel.Dock="Bottom">
-  <UniformGrid Columns="2" Margin="0,12,0,0"><Button Content="+  Add game" Padding="5,9" Click="Add" Margin="0,0,4,0"/><Button Content="Rescan" Padding="5,9" Click="Scan" Margin="4,0,0,0"/></UniformGrid>
+  <Button Content="Store folders" ToolTip="Add and manage Epic, GOG, Xbox, EA and Ubisoft folders" Click="ManageFolders" Padding="5,7" Margin="0,9,0,0"/>
+  <UniformGrid Columns="2" Margin="0,6,0,0"><Button Content="+  Add game" Padding="5,9" Click="Add" Margin="0,0,4,0"/><Button Content="Rescan" Padding="5,9" Click="Scan" Margin="4,0,0,0"/></UniformGrid>
   <Border Margin="0,19,0,0" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="6,15,0,0">
-   <StackPanel><TextBlock x:Name="GpuName" Text="NVIDIA GPU" FontWeight="SemiBold"/><TextBlock x:Name="Driver" Style="{StaticResource small}" Margin="0,4,0,0"/><TextBlock Text="Slingblade1170    /    v2.0.1" Style="{StaticResource small}" Margin="0,15,0,0"/></StackPanel>
+   <StackPanel><TextBlock x:Name="GpuName" Text="NVIDIA GPU" FontWeight="SemiBold"/><TextBlock x:Name="Driver" Style="{StaticResource small}" Margin="0,4,0,0"/><TextBlock Text="Slingblade1170    /    v2.1.0 beta" Style="{StaticResource small}" Margin="0,15,0,0"/></StackPanel>
   </Border>
  </StackPanel>
   <ListBox x:Name="Games" BorderThickness="0" Background="#0D1625" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectGame" Foreground="White">
    <ListBox.ItemTemplate><DataTemplate>
-    <DockPanel ToolTip="{Binding Exe}"><Grid Width="36" Height="50" Margin="0,0,11,0"><Border CornerRadius="5" Background="#203957"><TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Foreground="#91BAFF"/></Border><Border CornerRadius="5"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border></Grid>
-    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" Style="{StaticResource small}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel></DockPanel>
+    <DockPanel ToolTip="{Binding Exe}"><Grid Width="36" Height="50" Margin="0,0,11,0"><Border CornerRadius="6" Background="{Binding BadgeFill}"><TextBlock Text="{Binding Badge}" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{Binding BadgeColor}"/></Border><Border CornerRadius="5"><Border.Background><ImageBrush ImageSource="{Binding Art}" Stretch="UniformToFill"/></Border.Background></Border></Grid>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><DockPanel Margin="0,4,0,0"><Border Background="{Binding BadgeFill}" CornerRadius="4" Padding="5,2" Margin="0,0,6,0" VerticalAlignment="Center"><TextBlock Text="{Binding Store}" FontSize="10" Foreground="{Binding BadgeColor}" FontWeight="SemiBold"/></Border><TextBlock Text="{Binding Short}" Style="{StaticResource small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></StackPanel></DockPanel>
    </DataTemplate></ListBox.ItemTemplate>
   </ListBox>
  </DockPanel></Border>
@@ -69,7 +71,11 @@
    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button Click="Sources" Style="{StaticResource quiet}" ToolTip="See component sources"><TextBlock x:Name="Sync" Style="{StaticResource small}" MaxWidth="195" TextTrimming="CharacterEllipsis"/></Button><Button x:Name="RefreshBtn" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" Click="Refresh" ToolTip="Check for component updates" AutomationProperties.Name="Check for updates"/><Button Style="{StaticResource quiet}" FontSize="17" Click="Help" Content="?" ToolTip="Quick start"/></StackPanel>
    <StackPanel Orientation="Horizontal" x:Name="Nav"><Button Click="Tab" Tag="0" x:Name="Nav0" Content="Easy mode" Margin="0,0,3,0" Padding="18,9"/><Button Click="Tab" Tag="1" x:Name="Nav1" Content="Advanced" Margin="0,0,3,0" Padding="18,9"/><Button Click="Tab" Tag="2" x:Name="Nav2" Content="Tools" Margin="0,0,3,0" Padding="18,9"/></StackPanel>
   </DockPanel>
-  <TextBlock Grid.Row="1" Text="Choose a game from the library or use + Add game." Foreground="#9FB4D8" HorizontalAlignment="Center"/>
+  <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <TextBlock Text="No matching games" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+   <TextBlock Text="Clear your search or add a store folder to find installed games." Margin="0,9,0,18" Foreground="#ADC0D9"/>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Content="Show all games" Click="ClearFilters" Margin="0,0,9,0"/><Button Content="Store folders" Click="ManageFolders" Style="{StaticResource action}"/></StackPanel>
+  </StackPanel>
   <Grid Grid.Row="1" x:Name="Dashboard" Background="#080F1C">
    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
@@ -83,7 +89,7 @@
          <StackPanel Orientation="Horizontal"><Ellipse x:Name="Dot" Width="8" Height="8" Fill="#AABAD6" Margin="0,0,8,0"/><TextBlock x:Name="Status" FontWeight="SemiBold" FontSize="12"/></StackPanel>
         </Border>
         <StackPanel Grid.Row="1" VerticalAlignment="Center"><TextBlock x:Name="TitleGame" FontSize="34" FontWeight="Bold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GameDetails" FontSize="13" Foreground="#C2D4EF" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
-        <StackPanel Grid.Row="2" Orientation="Horizontal"><Button x:Name="LaunchBtn" Click="Launch" Background="#C51C304D" Padding="12,6" Content="Launch game"/><Button Click="Folder" Content="Game folder" Padding="12,6" Background="#C51C304D" Margin="8,0,0,0"/></StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal"><Button x:Name="LaunchBtn" Click="Launch" Background="#C51C304D" Padding="12,6" Content="Launch game"/><Button Click="Folder" Content="Game folder" Padding="12,6" Background="#C51C304D" Margin="8,0,0,0"/><Button x:Name="GogMode" Click="ToggleGog" Padding="11,6" Background="#C51C304D" Margin="8,0,0,0" Visibility="Collapsed"/></StackPanel>
        </Grid>
       </Grid>
      </Border>

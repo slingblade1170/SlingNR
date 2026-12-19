@@ -60,6 +60,7 @@ static partial class Tests{
    var good="feature 18 evaluation succeeded (count=1, NR input 2560x1440 (guides 3840x2160), output 3840x2160, 2 stack pass(es) [native])\nNR-VERDICT v3 state=ENGAGED evals=1\nNR-VERDICT v3 state=ENGAGED evals=420 build=v10.8.0\n";
    Check(Sample.Parse(good,true,true).Live&&!Sample.Parse(good,false,true).Live&&!Sample.Parse(good,true,false).Live&&!Sample.Parse(good+good.Split('\n')[2],true,true).Live&&!Sample.Parse(good.Replace("succeeded","intercepted"),true,true).Live,"Reject stale, idle, intercepted and stalled counters");
    bool block=false;try{Plan.Safe(sandbox,"../escape");}catch{block=true;}Check(block,"Reject traversal");
+   await StoreChecks(sandbox,cat,Check);
    await Extra(sandbox,cat,games,Check);
    foreach(var d in Directory.GetDirectories(sandbox)){
     var testGame=new Game(Path.Combine(d,"mock.exe"),"Test");

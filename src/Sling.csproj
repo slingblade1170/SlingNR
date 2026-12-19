@@ -8,7 +8,7 @@
   <AssemblyName>SlingNR</AssemblyName>
   <RootNamespace>SlingNR</RootNamespace>
   <Product>Sling's DLSS5 Injector</Product>
-  <Version>2.0.1</Version>
+  <Version>2.1.0</Version>
   <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   <ApplicationIcon Condition="Exists('Sling.ico')">Sling.ico</ApplicationIcon>
   <NuGetAudit>false</NuGetAudit>

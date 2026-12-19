@@ -7,6 +7,44 @@ static partial class Tests{
   check(MainWindow.LatestRelease(releases)==(new Version(2,0,1),true),"GitHub check finds the public beta and ignores drafts");
   check(MainWindow.LatestRelease(releases.Replace("v2.0.0","v2.0.1"))==(new Version(2,0,1),false),"GitHub check prefers a stable release at the same version");
   check(Denied(()=>MainWindow.LatestRelease("[]")),"Empty release list cannot report success");
+  // Exercise the entire install/restore path with a visible but unreadable Xbox image.
+  var xboxLibrary=Path.Combine(root,"XboxGames");
+  var xboxRoot=Path.Combine(xboxLibrary,"Oblivion Test");
+  var content=Path.Combine(xboxRoot,"Content");
+  var bin=Path.Combine(content,@"OblivionRemastered\Binaries\WinGDK");
+  Directory.CreateDirectory(bin);
+  var shipping=Path.Combine(bin,XboxOblivion.Shipping);
+  string FileInXbox(string name)=>Path.Combine(bin,name);
+  File.WriteAllText(Path.Combine(content,"gamelaunchhelper.exe"),"launch via Xbox only");
+  File.WriteAllText(FileInXbox("unrelated.exe"),"another game");
+  check(XboxOblivion.FromFolder(xboxRoot)==null,"Xbox folder rejects helpers and unrelated games");
+  File.WriteAllText(shipping,"locked game");
+  File.WriteAllText(FileInXbox("nvngx_dlss.dll"),"native upscaler");
+  File.WriteAllText(FileInXbox("save.sav"),"keep");
+  using(var locked=new FileStream(shipping,FileMode.Open,FileAccess.Read,FileShare.None)){
+   check(Denied(()=>Info.Arch(shipping)),"Test Xbox EXE denies a normal image read");
+   var xbox=XboxOblivion.InLibrary(xboxLibrary).Single();
+   check(xbox.Exe==shipping&&xbox.Base==content&&xbox.IsXbox(),"Xbox library locates the locked WinGDK game");
+   check(new[]{xboxRoot,content,Path.Combine(content,"OblivionRemastered"),Path.GetDirectoryName(bin)!,bin}.All(x=>XboxOblivion.FromFolder(x)==xbox),"Xbox picker accepts game root through WinGDK");
+   var sibling=Directory.CreateDirectory(Path.Combine(content,"Unrelated"));
+   check(XboxOblivion.FromFolder(sibling.FullName)==null&&!XboxOblivion.Listed(xbox with {Exe=FileInXbox("unrelated.exe")}),"Xbox picker rejects unrelated branches and stale targets");
+   var localSettings=new Settings{Manual=[xbox]};
+   check(Library.Scan(JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(localSettings))!).Count(x=>x.Key==xbox.Key)==1,"Xbox manual entry survives save and rescan");
+   var xprofile=new Profile("Pinned set",2,"1440p");
+   var xinfo=Info.Probe(xbox,xprofile);
+   check(xinfo.Bits==64&&xinfo.Api=="DX12"&&xinfo.Native&&!xinfo.Feeder(xprofile)&&!xinfo.Protected,"Xbox profile handles the locked image without changing its permissions");
+   var acPath=Directory.CreateDirectory(Path.Combine(content,"EasyAntiCheat"));
+   check(Info.Probe(xbox,xprofile).Protected,"Xbox root still checked for anti-cheat");
+   acPath.Delete();
+   using var installer=new Plan(xbox,xprofile,xinfo);
+   await installer.Prepare(cat,_=>{},default);
+   check(!installer.Files.Any(x=>x.Rel.EndsWith(".exe")||x.Rel=="nvngx_dlss.dll")&&!File.Exists(FileInXbox("dxgi.dll")),"Xbox review leaves the game unchanged and excludes executables and native SR");
+   installer.Commit();
+   check(Plan.Addon(FileInXbox("dxgi.dll"))&&File.Exists(FileInXbox("renodx-dlss5.addon64"))&&new Ini(FileInXbox("ReShade.ini")).Get("RenoDX.DLSS5","NRPasses")=="2","Xbox two-pass installation works alongside a locked executable");
+   Plan.Undo(new Game(shipping,"Recovery"),true);
+   check(!File.Exists(FileInXbox("dxgi.dll"))&&!File.Exists(FileInXbox("ReShade.ini"))&&!Directory.EnumerateFiles(bin,".slingnr-*.tmp").Any(),"Xbox restore removes tracked changes and leaves no write probe");
+  }
+  check(File.ReadAllText(shipping)=="locked game"&&File.ReadAllText(FileInXbox("save.sav"))=="keep"&&File.ReadAllText(FileInXbox("nvngx_dlss.dll"))=="native upscaler","Xbox restore keeps the game, native upscaler and save intact");
   var path=Path.Combine(root,"v2");Directory.CreateDirectory(path);
   string F(string n)=>Path.Combine(path,n);
   var g=new Game(F("mock.exe"),"PrivateUser","Steam","883710");File.Copy(Environment.ProcessPath!,g.Exe);

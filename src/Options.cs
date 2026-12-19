@@ -142,7 +142,7 @@ public partial class MainWindow {
     try{
      var json=await Web.Get("https://api.github.com/repos/"+name+"/releases?per_page=30",source.Token);
      var (v,beta)=LatestRelease(json);
-     label.Text=(v>new Version(2,0,1)?"Newer release found  ":"Latest published release  ")+v+(beta?" (pre-release)":"");
+     label.Text=(v>new Version(2,1,0)?"Newer release found  ":"Latest published release  ")+v+(beta?" (pre-release)":"");
      if(!source.IsCancellationRequested)Act(bar,"Releases",()=>Disk.Open("https://github.com/"+name+"/releases"));
     }catch{label.Text="No readable release found.";}
     var data=await Web.Get("https://raw.githubusercontent.com/"+name+"/main/compatibility.json",source.Token);

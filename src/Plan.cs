@@ -98,6 +98,7 @@ partial class Plan : IDisposable {
  }
  public static string? Guard(Game g,Profile p,Info i){
   if(i.Protected)return "Protected game detected. File changes are unavailable.";
+  if(g.IsXbox()&&i.Bits==0)return "Xbox game architecture unknown. Start it from Xbox, rescan while it is running, then close it before installing.";
   if(i.Bits!=32&&i.Bits!=64)return "Choose a supported x86 or x64 game executable.";
   if(i.Api=="DX11"&&i.Bits==64&&!i.Host&&g.SteamId=="1326470"&&i.Feeder(p))return "Sons uses its own DLSS with the RenoDX bridge. Choose Native DLSS.";
   if(i.Api is not ("DX9" or "DX11" or "DX12" or "Vulkan"))return "Choose DX9, DX11, DX12 or Vulkan after confirming the renderer.";
@@ -228,6 +229,7 @@ partial class Plan : IDisposable {
  public string Commit(){
   if(Info.Protected||Info.ProtectedTarget(Game)||Disk.Running(Game))throw new Exception("Game protected or running.");
   if(Files.Count==0)return "No changes needed.";
+  if(Game.IsXbox())XboxOblivion.CheckDestination(Game);
   var vault=Path.Combine(Vault(Game),DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff"));
   Directory.CreateDirectory(vault);
   var journal=Path.Combine(vault,"journal.json");

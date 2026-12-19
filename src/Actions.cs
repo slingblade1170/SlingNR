@@ -12,6 +12,8 @@ public partial class MainWindow{
  }
  async Task Apply(bool play,bool repair,Profile? custom=null,bool verified=false){
   if(busy||selected is not Game g||info==null)return;
+  var route=CurrentRoute(g);
+  if(route.External)play=false;
   var p=custom??profile;
   repairing=repair;failure=null;Busy(true);cancel=new();bool ok=false;
   var ct=cancel.Token;
@@ -34,7 +36,8 @@ public partial class MainWindow{
    if(plan.Files.Count==0){
     if(!play){Report("Already configured","The selected files match the plan. Launch the game and play for a couple of minutes to verify processing.\n\n"+summary+"\n\n"+details);Say("No changes needed.");return;}
    }else{
-    var txt=g.Name+"\n"+g.Exe+"\n\n"+(p.Channel=="Local snapshot"?"Recover the saved setup.":$"{p.Passes} pass(es)   •   {p.Resolution} at 4K   •   {i.Api}\n"+(i.Feeder(p)?"Frame data supplied by Feeder.":"Enable DLSS in the game. The original upscaler stays in place."))+
+    var txt=g.Name+"\n"+g.Exe+"\n\n"+
+     (route.External?route.Help+"\n\n":"Launch via "+route.Label+"\n\n")+(p.Channel=="Local snapshot"?"Recover the saved setup.":$"{p.Passes} pass(es)   •   {p.Resolution} at 4K   •   {i.Api}\n"+(i.Feeder(p)?"Frame data supplied by Feeder.":"Enable DLSS in the game. The original upscaler stays in place."))+
      $"\n\nSlingNR will back up and verify {plan.Files.Count} file changes. Keep the SlingData folder for recovery. Your saves are outside this plan."+
      (g.HasMod&&Plan.Latest(g)==null?"\n\nAn existing setup was found. Restore will return to that setup. Keep your previous installer's backups.":"")+
      (catalog.Errors.Count>0&&p.Channel!="Local snapshot"?"\n\nSome sources did not respond. Using available releases.":"")+
@@ -52,7 +55,8 @@ public partial class MainWindow{
   }catch(OperationCanceledException){Say("Canceled or timed out. No game changes.");}
   catch(Exception ex){failure=ex.Message;Say(ex.Message);RefreshEasy();Report("Installation stopped",ex.Message+"\n\nCheck Diagnostics. If there is an interrupted change, undo it before trying again. Keep SlingData for recovery.");}
   finally{committing=false;Busy(false);repairing=false;}
-  if(ok&&play)Launch(this,new RoutedEventArgs());
+  if(ok&&route.External)StoreInstructions(g,route);
+  else if(ok&&play)Launch(this,new RoutedEventArgs());
  }
  void Restore(object sender,RoutedEventArgs e)=>_=Recover(false,false);
  void Panic(object sender,RoutedEventArgs e)=>_=Recover(true,false);
@@ -131,7 +135,7 @@ public partial class MainWindow{
    }
    return;
   }
-  var reason=status=="early"?"The game closed before processing was verified. It may have exited normally or crashed.":status=="missing"?"The game process was not detected. Check the selected EXE and Steam first.":"No verified frames yet. Startup may be stuck. You can keep waiting while shaders compile.";
+  var reason=status=="early"?"The game closed before processing was verified. It may have exited normally or crashed.":status=="missing"?"The game process was not detected. Check the selected game EXE and store client.":"No verified frames yet. Startup may be stuck. You can keep waiting while shaders compile.";
   failure=reason;RefreshEasy();Say(reason);
   if(active||status=="missing")return;
   OfferFallback(g,reason);

@@ -79,7 +79,7 @@ partial class Plan{
   }
  }
  public static string[] Preflight(Game g,bool all,ProxyChoice? consent=null){
-  if(!File.Exists(g.Exe)||Disk.Running(g))throw new IOException("Choose the original game executable and close the game first.");
+  if(!XboxOblivion.Present(g)||Disk.Running(g))throw new IOException("Choose the original game executable and close the game first.");
   var dirs=Active(g).Take(all?int.MaxValue:1).ToArray();
   if(dirs.Length==0)throw new IOException("This copy has no changes to undo for that game.");
   ProxyChoice? offer=null;

@@ -25,6 +25,7 @@ public partial class MainWindow : Window {
  }
  public MainWindow(){
   InitializeComponent();Dark(this);Setup();
+  StoreFilter.ItemsSource=Library.Stores;StoreFilter.SelectedIndex=0;
   Width=Math.Min(Width,SystemParameters.WorkArea.Width);Height=Math.Min(Height,SystemParameters.WorkArea.Height-8);
   Channel.ItemsSource=new[]{"Keep installed","Stable","Preview","Pinned set","Local snapshot"};
   Passes.ItemsSource=new[]{"1","2","3","4"};Resolution.ItemsSource=new[]{"1080p","1440p","1620p","Full"};
@@ -48,21 +49,25 @@ public partial class MainWindow : Window {
  }
  async void Refresh(object s,RoutedEventArgs e)=>await Update();
  async void Scan(object s,RoutedEventArgs e)=>await ScanAll();
- async Task ScanAll(){
-  if(busy)return;busy=true;Dashboard.IsEnabled=false;Query.IsEnabled=false;Say("Scanning Steam, Epic, GOG and added games…");Games.IsEnabled=false;
+ async Task ScanAll(bool showAll=false){
+  if(busy)return;busy=true;Dashboard.IsEnabled=false;Query.IsEnabled=false;Say("Scanning installed games and store folders…");Games.IsEnabled=false;
   try{
+   StoreFilter.IsEnabled=false;
    var list=await Task.Run(()=>Library.Scan(cfg));games=list;
-   Query.Text="";Populate();
-   if(games.Count==0)Say("No games detected. Use Add executable to choose the game itself.");
+   if(showAll){StoreFilter.SelectedIndex=0;Query.Clear();}
+   Populate();
+   if(games.Count==0)Say("Use Store folders to find an install or Add game for an EXE.");
    else Say($"{games.Count} games found. Confirm the selected executable before installing.");
-  }finally{busy=false;Games.IsEnabled=Query.IsEnabled=true;Rows();}
+  }finally{busy=false;Games.IsEnabled=Query.IsEnabled=StoreFilter.IsEnabled=true;Rows();}
  }
  void Populate(){
-  var list=games.Where(g=>g.Name.Contains(Query.Text,StringComparison.OrdinalIgnoreCase)||g.Short.Contains(Query.Text,StringComparison.OrdinalIgnoreCase)).ToList();
+  var list=Library.Filter(games,StoreFilter.SelectedItem as string??"All stores",Query.Text);
   Total.Text=list.Count.ToString();Games.ItemsSource=list;Games.SelectedItem=list.FirstOrDefault(g=>g.Key==cfg.Last)??list.FirstOrDefault();
   if(list.Count==0){Dashboard.Visibility=Visibility.Hidden;selected=null;}else Dashboard.Visibility=Visibility.Visible;
  }
- void Filter(object s,TextChangedEventArgs e){if(loading||!IsLoaded)return;Hint.Visibility=Query.Text.Length==0?Visibility.Visible:Visibility.Hidden;Populate();}
+ void Filter(object s,TextChangedEventArgs e){if(!IsLoaded)return;Hint.Visibility=Query.Text.Length==0?Visibility.Visible:Visibility.Hidden;if(!busy)Populate();}
+ void StoreChanged(object s,SelectionChangedEventArgs e){if(IsLoaded&&!busy)Populate();}
+ void ClearFilters(object s,RoutedEventArgs e){if(busy)return;Query.Clear();StoreFilter.SelectedIndex=0;Populate();}
  async void SelectGame(object s,SelectionChangedEventArgs e){
   var token=++selection;overlay?.Hide();Page.ScrollToTop();selected=Games.SelectedItem as Game;var g=selected;
   Dashboard.IsEnabled=false;info=null;sample=null;
@@ -143,7 +148,7 @@ public partial class MainWindow : Window {
   VanillaBtn.Content=paused?"Resume SlingNR":"Vanilla mode";
   GoodBtn.IsEnabled=Plan.GoodPath(g)!=null&&!paused&&!busy;
   LaunchBtn.IsEnabled=!busy;InstallBtn.IsEnabled=!paused&&!busy&&problem==null;
-  InstallBtn.Content=profile.Channel=="Local snapshot"?"Restore & Play":g.HasMod?"Apply & Play":"Install & Play";
+  UpdateLaunchButtons(g);
   RefreshEasy();
  }
  async Task Tick(){
@@ -173,7 +178,10 @@ public partial class MainWindow : Window {
   Reason.Text=sm?.Reason??"";Reason.ToolTip=Reason.Text;RefreshEasy();
  }
  void Add(object s,RoutedEventArgs e)=>Choose(false);
- void ChangeExe(object s,RoutedEventArgs e)=>Choose(true);
+ void ChangeExe(object s,RoutedEventArgs e){
+  if(selected?.IsXbox()==true){ManageFolders(this,new RoutedEventArgs());return;}
+  Choose(true);
+ }
  async void Choose(bool swap){
   if(busy)return;var old=selected;
   var dlg=new OpenFileDialog{Filter="Game executable|*.exe",Title="Choose the game executable",InitialDirectory=swap?old?.Base??"":""};
@@ -185,7 +193,7 @@ public partial class MainWindow : Window {
    if(swap&&old!=null)cfg.Manual.RemoveAll(x=>x.Key==old.Key);
    cfg.Manual.Add(new Game(dlg.FileName,Path.GetFileNameWithoutExtension(dlg.FileName)));
   }
-  cfg.Last=Disk.Id(dlg.FileName);cfg.Save();await ScanAll();
+  cfg.Last=Disk.Id(dlg.FileName);cfg.Save();await ScanAll(true);
  }
  bool iAmProtected(Game g){
   if((info?.Protected==true||Info.ProtectedTarget(g))&&g.HasMod){Report("Protected game","This game may use anti-cheat. Restore any modded files before launching.");return true;}
@@ -196,14 +204,12 @@ public partial class MainWindow : Window {
   failure=null;
   if(iAmProtected(g))return;
   if(Disk.Running(g)){Say("The game is already running.");return;}
-  if(info!=null&&g.HasMod&&!Plan.Paused(g))StartWatch(g,info);
-  if(g.Store=="Steam"&&Regex.IsMatch(g.SteamId,@"^\d+$"))Disk.Open("steam://rungameid/"+g.SteamId);else Disk.Open(g.Exe);
-  Say("Launch requested. Keep the game focused. Verification waits for fresh evaluation counters.");
+  LaunchFromStore(g);
  }
  void Folder(object s,RoutedEventArgs e){if(selected!=null)Disk.Open(selected.Dir);}
  void Cancel(object s,RoutedEventArgs e)=>cancel?.Cancel();
  void Busy(bool value){
-  busy=value;Nav.IsEnabled=!value;Dashboard.IsEnabled=Games.IsEnabled=Query.IsEnabled=!value;RefreshBtn.IsEnabled=!value&&!refreshing;
+  busy=value;Nav.IsEnabled=!value;Dashboard.IsEnabled=Games.IsEnabled=Query.IsEnabled=StoreFilter.IsEnabled=!value;RefreshBtn.IsEnabled=!value&&!refreshing;
   Progress.Visibility=CancelBtn.Visibility=value?Visibility.Visible:Visibility.Collapsed;
   if(!value){cancel?.Dispose();cancel=null;Rows();}Animate(value);
  }
