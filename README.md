@@ -3,10 +3,10 @@
 </p>
 <h1 align="center">SlingNR · Reaper Edition</h1>
 <p align="center"><strong>Set up DLSS 5 neural rendering mods, check live frames and get your original game back.</strong></p>
-<p align="center">Windows x64 &nbsp;·&nbsp; Portable &nbsp;·&nbsp; v2.0.1 public beta &nbsp;·&nbsp; By Slingblade1170</p>
+<p align="center">Windows x64 &nbsp;·&nbsp; Portable &nbsp;·&nbsp; v2.1.0 public beta &nbsp;·&nbsp; By Slingblade1170</p>
 <p align="center">
-  <a href="https://github.com/slingblade1170/SlingNR/releases/download/v2.0.1/SlingNR-Reaper-2.0.1-Windows.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/slingblade1170/SlingNR/releases/tag/v2.0.1">Release notes and checksum</a> &nbsp;·&nbsp;
+  <a href="https://github.com/slingblade1170/SlingNR/releases/download/v2.1.0/SlingNR-2.1.0-Universal-Library-Windows.zip"><strong>Download for Windows</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/slingblade1170/SlingNR/releases/tag/v2.1.0">Release notes and checksum</a> &nbsp;·&nbsp;
   <a href="#if-something-goes-wrong">Recovery</a> &nbsp;·&nbsp;
   <a href="https://github.com/slingblade1170/SlingNR/issues/new/choose">Report a problem</a>
 </p>
@@ -18,11 +18,27 @@ SlingNR finds your games, picks a setup for each one and shows exactly what it w
 > [!WARNING]
 > Use only with offline games that allow mods. Avoid anti-cheat, protected games and competitive multiplayer. SlingNR blocks some known risks, but detection is incomplete. This is an independent beta with limited hardware testing. Keep your own backups.
 
+## Universal Library beta for Windows
+
+See the [changelog](CHANGELOG.md) for upgrade instructions, test coverage and known issues. Red Dead Redemption 2 may be detected as DX9. Check the renderer before installing. Neural processing in that game remains unverified.
+
+Use the store filter to narrow your library, then search by game or executable. For custom locations, choose **Store folders** and **Choose folder**. **Forget** removes a scan location and leaves all game files and backups in place.
+
+| Store | Where to look | How to start |
+| --- | --- | --- |
+| Epic | Launcher installation records or folders containing `.egstore` | SlingNR sends the game ID to Epic when available. If prompted, start in Epic. |
+| GOG | Local registry, Galaxy and offline folders with `goggame-*.info` | Galaxy or a per-game **Use offline** option for simple direct launches. Use the original shortcut for special launch arguments. |
+| Steam | Discovered Steam libraries | Steam |
+| Xbox PC | XboxGames, a game folder or Content | Xbox app. Oblivion Remastered has its own profile. Other games need unambiguous metadata and an identifiable architecture. |
+| Ubisoft and EA | Registry records or one installed game folder | Start in Ubisoft Connect or the EA app after applying. |
+
+SlingNR can patch the rendering executable's folder while letting the store start its normal launcher. Check the selected EXE before applying. Finding a game does not establish compatibility. See the [test summary](portable/Tests.txt) for the limits of the beta checks.
+
 ## Start here
 
-You need **64-bit Windows**, a compatible NVIDIA GPU and driver, a game you own, internet for the first package downloads and write access to the game folder. The Windows download includes the .NET runtime. The app is unsigned. Check the download source and [SHA-256](https://github.com/slingblade1170/SlingNR/releases/download/v2.0.1/SHA256SUMS.txt) before running it.
+You need **64-bit Windows**, a compatible NVIDIA GPU and driver, a game you own, internet for the first package downloads and write access to the game folder. The Windows download includes the .NET runtime. The app is unsigned. Check the download source and [SHA-256](https://github.com/slingblade1170/SlingNR/releases/download/v2.1.0/SHA256SUMS.txt) before running it.
 
-1. Download **SlingNR-Reaper-2.0.1-Windows.zip** from [Releases](https://github.com/slingblade1170/SlingNR/releases/tag/v2.0.1). The *Source code* downloads are for developers.
+1. Download **SlingNR-2.1.0-Universal-Library-Windows.zip** from [Releases](https://github.com/slingblade1170/SlingNR/releases/tag/v2.1.0). The *Source code* downloads are for developers.
 2. Extract the whole ZIP into a writable folder outside your game. Open **Start.cmd**. Keep this folder and its **SlingData** subfolder together.
 3. Select the game and check its executable. Use **Add game** if it is missing. Close the game before making changes.
 4. Choose **Auto Detect** for a starting point or **Balanced** for two passes. Click **Install & Play** and review the proposed changes. If already installed, the button reads **Apply & Play**.
@@ -69,7 +85,7 @@ If the game feels slow, reduce passes first. **Advanced** lets you combine one t
 
 ## What's inside
 
-- **Game library** scans Steam, Epic and GOG, accepts a manually selected EXE and lets you correct the selected executable. Local Steam artwork appears when available.
+- **Game library** scans Steam, Epic, GOG, Xbox PC, Ubisoft and EA installations. Store filters, saved scan locations and manual EXE selection help you find the right game. Local Steam artwork appears when available.
 - **Setup checks** inspect the renderer, executable architecture, native DLSS evidence, ReShade add-on support, motion vectors and conflicting loaders. A loose DLL alone cannot prove a native integration.
 - **Component management** refreshes the release catalog, shows sources and lets you choose versions. Keep installed preserves compatible components. Stable follows releases with game-specific exceptions. Pinned set uses the built-in list. Preview permits experimental choices. Local snapshot loads your manual pin.
 - **Rendering routes** include Feeder and Native DLSS. The launcher preserves game-supplied native SR and ray reconstruction files. Feeder prefers built-in motion provider 5 when available. Provider 3 needs the Lumenite kernel enabled before Feed. DX9 and some 32-bit games may need translation or a separate host. Vulkan requires a separately registered ReShade add-on layer. These paths have limited live coverage.
