@@ -1,19 +1,23 @@
-SlingNR Reaper Edition 2.0.1
-Windows x64    17 December 2026
+SlingNR Reaper Edition 2.1.0 beta   /   Universal Library
+Windows x64   /   19 December 2026   /   Source revision 2d5386e
 
-78 automated checks passed in the portable application.
-The test count varies with locally available read-only game logs.
-GitHub update checks used simulated release lists.
+120 checks passed in both development and self-contained portable builds.
+The separate Emergency Restore tool passed its read-only startup check.
 
-Additional recovery replay
-The original 2.0.0 stopped at a changed dxgi.dll when given copies of
-11 actual mod files and a reconstruction of an older 6.9.0 journal.
-Using the same isolated fixture in 2.0.1, cancel preserved the installation.
-Approving ARCHIVE restored the test folder. The archived proxy matched the
-original by SHA-256 and the test save was untouched.
+Epic and GOG tests used temporary game folders and sample installation
+records. Tests applied components, verified which directory changed, and
+restored the original files. Epic's launch link was checked without opening
+a game. An additional Windows test sent the GOG commands to stand-in apps
+and verified the received arguments and working folders, including spaces.
+A separate test UI exercised the store filter, search and folder dialog.
 
-This was a restore test. No new gameplay, driver change, or second-PC
-compatibility test was performed for this patch.
+No live Epic or GOG game was available. Real store launches, gameplay,
+image quality, frame rates and neural processing remain unverified on
+these stores. The Steam log checks used an earlier session. Xbox, Ubisoft
+and EA discovery tests used simulated records. The app cannot guarantee
+support for every game, client version, GPU or driver.
+
+Portable test results
 
 PASS   DX12 merge
 PASS   DX12 ReShade addon exports
@@ -42,9 +46,51 @@ PASS   Native snapshot recovery
 PASS   Native complete rollback
 PASS   Reject stale, idle, intercepted and stalled counters
 PASS   Reject traversal
+PASS   Adding an Epic folder cannot reinstate an incomplete download
+PASS   Epic DLC metadata alone never creates a patch target
+PASS   Epic skips invalid records, engines, DLC and incomplete installs
+PASS   Epic secondary installation list
+PASS   Epic selects the rendering EXE independently of the launcher
+PASS   Epic launcher URI uses encoded catalog IDs
+PASS   Epic missing launcher and invalid IDs handled safely
+PASS   Epic custom folder with local metadata
+PASS   Reject paths outside installation and alternate streams
+PASS   Manual patch target override preserves Epic launch route
+PASS   GOG offline folder finds the primary play task and ignores DLC
+PASS   GOG direct mode keeps the task working directory
+PASS   Galaxy gets separate arguments with spaces preserved
+PASS   Offline GOG tasks requiring custom arguments use the original shortcut
+PASS   Registry-style GOG install resolves a relative executable
+PASS   GOG metadata cannot launch another installation
+PASS   Offline launches reject a changed working directory outside the game
+PASS   One entry per game, store filters and search
+PASS   Steam launch protocol preserved
+PASS   EA folder detection and explicit client handoff
+PASS   Ubisoft folder detection and explicit client handoff
+PASS   Game Pass config resolves a non-Oblivion PC game
+PASS   Unknown locked game never inherits the Oblivion profile
+PASS   Ambiguous Game Pass metadata blocks changes
+PASS   Xbox metadata cannot redirect to a sibling game
+PASS   Anti-cheat guard covers the root of nested Epic games
+PASS   Epic install targets the rendering directory and keeps its executable
+PASS   Epic restore preserves games and saves
+PASS   GOG install targets the rendering directory and keeps its executable
+PASS   GOG restore preserves games and saves
 PASS   GitHub check finds the public beta and ignores drafts
 PASS   GitHub check prefers a stable release at the same version
 PASS   Empty release list cannot report success
+PASS   Xbox folder rejects helpers and unrelated games
+PASS   Test Xbox EXE denies a normal image read
+PASS   Xbox library locates the locked WinGDK game
+PASS   Xbox picker accepts game root through WinGDK
+PASS   Xbox picker rejects unrelated branches and stale targets
+PASS   Xbox manual entry survives save and rescan
+PASS   Xbox profile handles the locked image without changing its permissions
+PASS   Xbox root still checked for anti-cheat
+PASS   Xbox review leaves the game unchanged and excludes executables and native SR
+PASS   Xbox two-pass installation works alongside a locked executable
+PASS   Xbox restore removes tracked changes and leaves no write probe
+PASS   Xbox restore keeps the game, native upscaler and save intact
 PASS   Provider 3 without Lumenite triggers repair
 PASS   Foreign proxy ownership guard
 PASS   REFramework conflict guard
